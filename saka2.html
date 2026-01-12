@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>iOS Güvenlik</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial;
+    overflow: hidden;
+}
+
+.screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+}
+
+.time {
+    font-size: 72px;
+    font-weight: 300;
+    margin-bottom: 10px;
+}
+
+.date {
+    font-size: 20px;
+    opacity: 0.9;
+    margin-bottom: 40px;
+}
+
+.lock {
+    width: 36px;
+    height: 44px;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    position: relative;
+    margin-bottom: 24px;
+}
+.lock::before {
+    content: "";
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 18px;
+    border: 2px solid #fff;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.title {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.text {
+    font-size: 16px;
+    opacity: 0.85;
+    margin-bottom: 24px;
+}
+
+.progress {
+    width: 80%;
+    height: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.bar {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    transition: width .6s ease;
+}
+
+.note {
+    position: absolute;
+    bottom: 24px;
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+/* Dokunma hissi kilitli gibi olsun */
+body { touch-action: none; }
+</style>
+</head>
+
+<body>
+<div class="screen" id="screen">
+    <div class="time" id="time">00:00</div>
+    <div class="date" id="date">—</div>
+
+    <div class="lock"></div>
+    <div class="title">iPhone Devre Dışı</div>
+    <div class="text">Güvenlik doğrulaması yapılıyor…</div>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div class="note">Bu işlem sırasında iPhone’u kapatmayın.</div>
+</div>
+
+<script>
+/* Saat & tarih */
+function pad(n){return n<10?'0'+n:n}
+function updateClock(){
+    const d = new Date();
+    document.getElementById('time').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const opts = { weekday:'long', month:'long', day:'numeric' };
+    document.getElementById('date').textContent = d.toLocaleDateString('tr-TR', opts);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* Sahte ilerleme */
+let p = 0;
+const bar = document.getElementById('bar');
+const timer = setInterval(() => {
+    p += Math.random()*12;
+    if (p >= 100) {
+        p = 100;
+        clearInterval(timer);
+        document.body.innerHTML = `
+        <div style="
+            height:100vh;background:#000;color:#fff;
+            display:flex;align-items:center;justify-content:center;
+            flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,Arial;
+            text-align:center;padding:24px;">
+            <div style="font-size:48px;margin-bottom:12px;">😂</div>
+            <h2>ŞAKA</h2>
+            <p>iPhone’unda hiçbir sorun yok.</p>
+        </div>`;
+    }
+    bar.style.width = p + '%';
+}, 900);
+
+/* Geri/Swipe engeli hissi */
+history.pushState(null, null, location.href);
+window.onpopstate = () => history.pushState(null, null, location.href);
+</script>
+</body>
+</html>
